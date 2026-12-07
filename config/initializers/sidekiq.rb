@@ -5,6 +5,10 @@ Sidekiq::Cron.configure do |config|
 end
 
 Sidekiq.configure_server do |config|
+  require "sidekiq/cron/poller"
+  require Rails.root.join("lib/cron_schedule_recovery")
+  Sidekiq::Cron::Poller.prepend(CronScheduleRecovery)
+
   config.on(:startup) do
     # Scheduled cron jobs invoke rake tasks. The Sidekiq process does not load them otherwise.
     Rails.application.load_tasks
